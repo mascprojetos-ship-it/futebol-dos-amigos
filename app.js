@@ -432,20 +432,21 @@ function snakeDraft(players,count){
 function ratingOrder(a,b){return b.stars-a.stars||(PORD[a.pos]??6)-(PORD[b.pos]??6)||a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id);}
 function previousPairs(month){var months=Object.keys(S.meses||{}).filter(function(k){return k<month&&monthTeams(k);}).sort().reverse().slice(0,S.settings.lookback||4),pairs={};
   months.forEach(function(k,age){S.meses[k].teams.forEach(function(team){for(var a=0;a<team.length;a++)for(var b=a+1;b<team.length;b++){var key=[team[a],team[b]].sort().join('|');pairs[key]=(pairs[key]||0)+(S.settings.rot==='off'?0:S.settings.rot==='normal'?1:Math.max(1,4-age));}});});return pairs;}
-function drawScore(teams,month){var max=Math.max.apply(null,teams.map(function(t){return t.length;})),values=teams.map(function(t){return t.reduce(function(s,p){return s+p.stars;},0)/Math.max(1,t.length)*max;}),spread=Math.max.apply(null,values)-Math.min.apply(null,values),pair=previousPairs(month),repeat=0,positionSpread=0;
+function drawScore(teams,month){var max=Math.max.apply(null,teams.map(function(t){return t.length;})),values=teams.map(function(t){return t.reduce(function(s,p){return s+p.stars;},0)/Math.max(1,t.length)*max;}),spread=Math.max.apply(null,values)-Math.min.apply(null,values),pair=previousPairs(month),repeat=0,positionSpread=0,positionStarSpread=0;
   teams.forEach(function(team){for(var a=0;a<team.length;a++)for(var b=a+1;b<team.length;b++)repeat+=pair[[team[a].id,team[b].id].sort().join('|')]||0;});
-  ['G','LD','LE','Z','V','MA','P','A'].forEach(function(pos){var counts=teams.map(function(team){return team.filter(function(p){return hasPosition(p,pos);}).length;});positionSpread+=Math.max.apply(null,counts)-Math.min.apply(null,counts);});
-  return spread*18+positionSpread*3+repeat*2;
+  ['G','LD','LE','Z','V','MA','P','A'].forEach(function(pos){var groups=teams.map(function(team){return team.filter(function(p){return hasPosition(p,pos);});}),counts=groups.map(function(group){return group.length;}),ratings=groups.map(function(group){return group.length?group.reduce(function(s,p){return s+p.stars;},0)/group.length:null;});positionSpread+=Math.max.apply(null,counts)-Math.min.apply(null,counts);if(ratings.every(function(value){return value!==null;}))positionStarSpread+=Math.max.apply(null,ratings)-Math.min.apply(null,ratings);});
+  return spread*18+positionSpread*6+positionStarSpread*4+repeat*6;
 }
 function optimizedDraw(players,count,month){var best=null,bestScore=Infinity,attempts=players.length>48?700:1800;
   for(var attempt=0;attempt<attempts;attempt++){var teams=Array.from({length:count},function(){return [];});
-    var ordered=players.slice().sort(function(){return Math.random()-0.5;}).sort(function(a,b){return playerPositions(b).length-playerPositions(a).length||ratingOrder(a,b);});
-    ordered.forEach(function(player){var choices=teams.map(function(t,i){return {i:i,score:(t.reduce(function(s,p){return s+p.stars;},0)+player.stars)/(t.length+1)+Math.random()*.4};}).sort(function(a,b){return a.score-b.score;});teams[choices[0].i].push(player);});
+    var targets=Array.from({length:count},function(){return Math.floor(players.length/count);}),extra=players.length%count,extraTeams=Array.from({length:count},function(_,i){return i;}).sort(function(){return Math.random()-0.5;});for(var x=0;x<extra;x++)targets[extraTeams[x]]++;
+    var ordered=players.slice().sort(function(){return Math.random()-0.5;}).sort(function(a,b){return playerPositions(a).length-playerPositions(b).length||ratingOrder(a,b);});
+    ordered.forEach(function(player){var choices=teams.map(function(t,i){return {i:i,score:(t.reduce(function(s,p){return s+p.stars;},0)+player.stars)/(t.length+1)+Math.random()*.4};}).filter(function(choice){return teams[choice.i].length<targets[choice.i];}).sort(function(a,b){return a.score-b.score;});teams[choices[0].i].push(player);});
     var score=drawScore(teams,month);if(score<bestScore){best=teams;bestScore=score;}
   }
   return {teams:best||snakeDraft(players,count),score:bestScore};
 }
-function impossibleDraw(players,count){var positions=['G','LD','LE','Z','V','MA','P','A'],deficits=[];positions.forEach(function(pos){var n=players.filter(function(p){return hasPosition(p,pos);}).length;if(n>0&&n<count)deficits.push(POS.find(function(x){return x[0]===pos;})[1]+': '+n+' jogador'+(n===1?'':'es')+' para '+count+' times');});return deficits.length?'Não dá para cobrir todas as posições nos '+count+' times. '+deficits.join('; ')+'.':null;}
+function impossibleDraw(players,count){var deficits=[];if(S.settings.gk){var goalies=players.filter(function(p){return hasPosition(p,'G');}).length;if(goalies<count)deficits.push('Goleiros: '+goalies+' jogador'+(goalies===1?'':'es')+' para '+count+' times');}['LD','LE','Z','V','MA','P','A'].forEach(function(pos){var n=players.filter(function(p){return hasPosition(p,pos);}).length;if(n>0&&n<count)deficits.push(POS.find(function(x){return x[0]===pos;})[1]+': '+n+' jogador'+(n===1?'':'es')+' para '+count+' times');});return deficits.length?'Cobertura completa por posição é matematicamente impossível: '+deficits.join('; ')+'.':null;}
 function doDraw(auto){
   if(!canEditUi())return;
   var pres=S.players.filter(function(p){return S.present.indexOf(p.id)>=0;});
@@ -641,7 +642,7 @@ function viewSorteio(){
   h+='<div class="setting"><span>Jogadores em campo por time</span><div class="stepper"><button type="button" data-act="starters" data-d="-1" aria-label="Menos titulares"'+(S.settings.starters<=3?' disabled':'')+'>−</button><output>'+S.settings.starters+'</output><button type="button" data-act="starters" data-d="1" aria-label="Mais titulares"'+(S.settings.starters>=11?' disabled':'')+'>+</button></div></div>';
   h+='<p class="hint">Na partida, os '+S.settings.starters+' primeiros de cada time a chegar começam jogando. Por isso o sorteio equilibra o elenco inteiro de cada time.</p>';
   var impossible=impossibleDraw(S.players.filter(function(p){return S.present.includes(p.id);}),T);
-  h+=(impossible?'<p class="hint">'+esc(impossible)+' O sorteio ainda pode ser gerado, pois um atleta pode atuar em mais de uma posição.</p>':'')+(err?'<p class="warn">'+esc(err)+'</p>':'')+'<button type="button" class="btn draw" data-act="draw"'+(err?' disabled':'')+'>'+(S.current?'Pré-visualizar novo sorteio':'Sortear times de '+monthName(ui.sortMes||curMonthKey()))+'</button></section>';
+  h+=(impossible?'<p class="hint">'+esc(impossible)+' O sorteio pode ser gerado, mas não consegue garantir essa cobertura.</p>':'')+(err?'<p class="warn">'+esc(err)+'</p>':'')+'<button type="button" class="btn draw" data-act="draw"'+(err?' disabled':'')+'>'+(S.current?'Pré-visualizar novo sorteio':'Sortear times de '+monthName(ui.sortMes||curMonthKey()))+'</button></section>';
   h+=viewResult();
   if(monthTeams(mkS))h+='<section class="card"><h2>Campinho confirmado de '+esc(monthName(mkS))+'</h2>'+campoHTML(monthTeamObjs(monthTeams(mkS)),{},mkS)+'</section>';
   if(mkS==='2026-12'&&monthTeams(mkS))h+='<section class="card"><h2>Compartilhar escalação de dezembro</h2><p class="hint">Copie ou compartilhe os times confirmados no grupo.</p><div class="btnrow"><button type="button" class="btn" data-act="shareDecember">Copiar para WhatsApp</button><button type="button" class="btn" data-act="nativeShareDecember">Compartilhar…</button></div></section>';
