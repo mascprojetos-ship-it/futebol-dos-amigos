@@ -1054,6 +1054,12 @@ body { background: var(--bg-base); font-family: var(--body); }
   .tabs .director-tab { padding-inline:7px; }
 }
 
+.positions-edit { display:grid; gap:4px; font-size:.68rem; color:var(--muted); }
+.positions-edit select { min-width:135px; max-width:190px; }
+.lineup-audit { list-style:none; margin:10px 0 0; padding:0; }
+.lineup-audit li { display:grid; gap:3px; padding:9px 0; border-bottom:1px solid var(--line-2); }
+.lineup-audit small { color:var(--muted); }
+
 
 
 /* Diretoria */
@@ -1077,3 +1083,5 @@ body { background: var(--bg-base); font-family: var(--body); }
 .weekly-highlights time { color: var(--text-muted); }
 .hteam a.nmb { display: inline-flex; }
 .goal-team a.nmb { min-width: auto; }
+
+
