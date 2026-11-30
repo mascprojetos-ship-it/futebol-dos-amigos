@@ -24,6 +24,7 @@ function shiftMonth(k,n){var p=k.split('-');return monthKey(new Date(+p[0],+p[1]
 function curMonthKey(){return dateBR(upcomingFixture().date).slice(0,7);}
 function monthTeams(k){var m=S.meses&&S.meses[k];return m&&m.teams&&m.teams.length>=2&&m.teams[0].length&&m.teams[1].length?m.teams:null;}
 function auditLine(action,details){return {id:uid(),action:action,details:details||{},at:new Date().toISOString(),by:ui.user||ui.role||'diretoria'};}
+function auditDetailText(item){var d=item.details||{},before=d.before||d.previous,after=d.after||d.current;if(!Array.isArray(before)||!Array.isArray(after))return '';var changes=[];before.forEach(function(team,i){var next=after[i]||[],out=team.filter(function(id){return next.indexOf(id)<0;}),inside=next.filter(function(id){return team.indexOf(id)<0;});if(out.length||inside.length){var names=function(ids){return ids.map(function(id){var p=byId(id);return p?p.name:id;}).join(', ');};changes.push(COLORS[i%COLORS.length].n+': saiu '+names(out)+'; entrou '+names(inside));}});return changes.join(' · ');}
 function monthEnded(k){var p=k.split('-');return Date.now()>new Date(+p[0],+p[1],1).getTime();}
 function findByName(n){n=norm(n||'');if(!n)return null;for(var i=0;i<S.players.length;i++)if(norm(S.players[i].name)===n)return S.players[i];return null;}
 function rid(g,id){if(/^n:/.test(id)){var p=findByName((g&&g.names&&g.names[id])||id.slice(2));return p?p.id:id;}return id;}
@@ -646,7 +647,7 @@ function viewSorteio(){
   h+=viewResult();
   if(monthTeams(mkS))h+='<section class="card"><h2>Campinho confirmado de '+esc(monthName(mkS))+'</h2>'+campoHTML(monthTeamObjs(monthTeams(mkS)),{},mkS)+'</section>';
   if(mkS==='2026-12'&&monthTeams(mkS))h+='<section class="card"><h2>Compartilhar escalação de dezembro</h2><p class="hint">Copie ou compartilhe os times confirmados no grupo.</p><div class="btnrow"><button type="button" class="btn" data-act="shareDecember">Copiar para WhatsApp</button><button type="button" class="btn" data-act="nativeShareDecember">Compartilhar…</button></div></section>';
-  if((S.teamAudit||[]).some(function(item){return item.month===mkS;}))h+='<section class="card"><details><summary>Trilha de alterações nos times</summary><ul class="lineup-audit">'+S.teamAudit.filter(function(item){return item.month===mkS;}).slice(-20).reverse().map(function(item){return '<li><strong>'+esc(item.action==='manual_lineup_edit'?'Edição manual':item.action==='lineup_revision_confirmed'?'Novo sorteio confirmado':'Escalação salva')+'</strong><small>'+esc(new Date(item.at).toLocaleString('pt-BR'))+' · '+esc(item.by||'diretoria')+'</small></li>';}).join('')+'</ul></details></section>';
+  if((S.teamAudit||[]).some(function(item){return item.month===mkS;}))h+='<section class="card"><details><summary>Trilha de alterações nos times</summary><ul class="lineup-audit">'+S.teamAudit.filter(function(item){return item.month===mkS;}).slice(-20).reverse().map(function(item){var detail=auditDetailText(item);return '<li><strong>'+esc(item.action==='manual_lineup_edit'?'Edição manual':item.action==='lineup_revision_confirmed'?'Novo sorteio confirmado':'Escalação salva')+'</strong><small>'+esc(new Date(item.at).toLocaleString('pt-BR'))+' · '+esc(item.by||'diretoria')+'</small>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</li>';}).join('')+'</ul></details></section>';
   return h;
 }
 
@@ -3421,5 +3422,6 @@ if(window.__TEST__)window.__fda={parseSumulas:parseSumulas,buildSumulas:buildSum
 render();init();
 prepareClubArt().then(function(){if(!ui.login&&!ui.loading&&!ui.fatal)render();}).catch(function(){console.warn('A prancha do FDA não pôde ser carregada.');});
 })();
+
 
 
