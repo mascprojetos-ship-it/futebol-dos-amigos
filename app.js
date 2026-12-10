@@ -152,6 +152,7 @@ function normGame(h){
     return {id:goal.id.slice(0,80),side:goal.side,kind:goal.kind,player:typeof goal.player==='string'?goal.player.slice(0,80):'',
       undone:goal.undone===true,locked:goal.locked===true};
   });
+  g.golsContra=Object.fromEntries(Object.entries(h.golsContra||{}).filter(function(pair){return /^[a-zA-Z0-9_-]{1,60}$/.test(pair[0])&&Number.isInteger(pair[1])&&pair[1]>0&&pair[1]<=50;}));
   g.wo=h.wo===true;
 
   g.obs=typeof h.obs==='string'?h.obs.slice(0,2000):'';
