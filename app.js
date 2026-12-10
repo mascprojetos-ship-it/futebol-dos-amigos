@@ -2465,8 +2465,8 @@ function coverScore(){
     '<div class="fda-score-line"><span class="fda-red">Vermelho</span><strong>'+game.placar.v+' <span aria-hidden="true">×</span><span class="fda-sr-only"> a </span> '+game.placar.g+'</strong><span class="fda-green">Verde</span></div><button type="button" class="fda-text-action" data-act="tab" data-tab="jogos">Ver histórico</button></section>';
 }
 function coverVideo(){
-  var videos=videoItems().filter(function(item){return item.tipo!=='imagem'&&(item.arquivo||secureVideoLink(item.url));});
-  var featured=videos.find(function(item){return socialVideoKey(secureVideoLink(item.url)).startsWith('instagram:');});
+  var videos=videoItems().filter(function(item){return item.tipo!=='imagem'&&(item.arquivo||secureHttpsLink(item.url));});
+  var featured=videos.find(function(item){return socialVideoKey(secureHttpsLink(item.url)).startsWith('instagram:');});
   return '<section class="fda-cover-video"><div class="fda-section-title"><h2>Resenha &amp; Lances</h2><button type="button" class="fda-text-action" data-act="openCoverVideos">Ver vídeos <span aria-hidden="true">↗</span></button></div>'+
     (featured?videoCard(featured,true):'<p class="fda-video-summary"><a href="https://www.instagram.com/futeboldosamigoseresenha/reels/" target="_blank" rel="noopener noreferrer">Ver Reels no Instagram do clube ↗</a></p>')+'</section>';
 }
@@ -3007,17 +3007,17 @@ function loadVideoLibrary(force){
 }
 function videoItems(){
   var registered=videoLibrary.items||[],reels=videoLibrary.instagramItems||[];
-  var registeredKeys=new Set(registered.map(function(item){return socialVideoKey(secureVideoLink(item.url));}).filter(Boolean));
-  var items=reels.filter(function(item){return !registeredKeys.has(socialVideoKey(secureVideoLink(item.url)));}).concat(registered);
+  var registeredKeys=new Set(registered.map(function(item){return socialVideoKey(secureHttpsLink(item.url));}).filter(Boolean));
+  var items=reels.filter(function(item){return !registeredKeys.has(socialVideoKey(secureHttpsLink(item.url)));}).concat(registered);
   var unique=new Set();
-  items=items.filter(function(item){var key=socialVideoKey(secureVideoLink(item.url));if(!key)return true;if(unique.has(key))return false;unique.add(key);return true;});
+  items=items.filter(function(item){var key=socialVideoKey(secureHttpsLink(item.url));if(!key)return true;if(unique.has(key))return false;unique.add(key);return true;});
   items.sort(function(a,b){return String(b.criado_em||'').localeCompare(String(a.criado_em||''));});
-  var seen=new Set(items.map(function(item){return socialVideoKey(secureVideoLink(item.url));}).filter(Boolean));
+  var seen=new Set(items.map(function(item){return socialVideoKey(secureHttpsLink(item.url));}).filter(Boolean));
   S.posts.forEach(function(post){
     post.links.forEach(function(link,i){
-      var url=secureVideoLink(link.url);
+      var url=secureHttpsLink(link.url);
       var key=socialVideoKey(url);
-      if(!key||seen.has(key))return;
+      if(!key||isVideoMap(url)||seen.has(key))return;
       seen.add(key);
       items.push({id:'post-'+post.id+'-'+i,titulo:link.label||post.title||'Vídeo do Jornal',descricao:'',categoria:post.cat==='murcha'?'resenha':'lance',tipo:'video',url:url});
     });
