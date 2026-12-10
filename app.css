@@ -1085,3 +1085,107 @@ body { background: var(--bg-base); font-family: var(--body); }
 .goal-team a.nmb { min-width: auto; }
 
 
+
+/* Capa do clube e pódio da artilharia */
+.fda-cover,
+.fda-cover-editorial {
+  --clube-ink: #ecefe7;
+  --clube-muted: #bbc9bd;
+  --clube-line: #35463a;
+  --clube-green: #c8ed84;
+  color: var(--clube-ink);
+}
+.fda-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+  padding: clamp(20px, 4vw, 56px);
+  overflow: hidden;
+  border: 1px solid var(--clube-line);
+  border-top: 4px solid var(--clube-green);
+  background: #15291f;
+}
+.fda-cover-place { margin: 0 0 14px; color: var(--clube-green); font-weight: 700; }
+.fda-cover h1 {
+  max-width: 11ch;
+  margin: 0;
+  color: #f4f4e9;
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: clamp(2.35rem, 5.5vw, 5rem);
+  line-height: 1.03;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+}
+.fda-cover-date { margin: 18px 0 0; color: var(--clube-muted); }
+.fda-cover-times { display: flex; flex-wrap: wrap; gap: 9px 24px; margin: 15px 0 23px; }
+.fda-cover-times span { white-space: nowrap; color: var(--clube-muted); }
+.fda-cover-times b { margin-left: 5px; color: var(--clube-ink); }
+.fda-cover-button, .fda-text-action {
+  min-height: 44px;
+  border: 0;
+  font-weight: 800;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.fda-cover-button {
+  padding: 0 16px;
+  border-radius: 4px;
+  color: #142217;
+  background: var(--clube-green);
+}
+.fda-cover-button:hover { background: #e0f6b9; }
+.fda-cover-button span, .fda-text-action span { padding-left: 6px; }
+.fda-cover-score { padding: 17px; border: 1px solid #52665a; background: #101c16; }
+.fda-score-label, .fda-section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.fda-score-label h2 { margin: 0; font-size: 1rem; }
+.fda-score-label time { color: var(--clube-muted); font-size: .84rem; }
+.fda-score-line {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 14px 0;
+  border-block: 1px solid #35463a;
+  text-align: center;
+  font-weight: 750;
+  font-size: .8rem;
+}
+.fda-score-line strong { font: 600 clamp(1.35rem, 3vw, 2.35rem)/1 Oswald, sans-serif; white-space: nowrap; }
+.fda-red { color: #ffb4ae; }
+.fda-green { color: #b5e7a1; }
+.fda-sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.fda-cover-editorial { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 24px; margin: 28px 0; }
+.fda-section-title h2 { margin: 0; color: #e9eee8; font-size: clamp(1.2rem, 2.3vw, 1.6rem); }
+.fda-text-action { padding: 0 3px; background: transparent; color: #cbeb9e; text-decoration: underline; text-underline-offset: .28em; }
+.fda-text-action:hover { color: #f0ffd7; }
+.fda-podium-card { min-width: 0; margin-block: 16px; }
+.fda-cover-editorial .fda-podium-card { margin: 0; }
+.fda-podium { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; padding: 0; margin: 9px 0 0; gap: 2px; }
+.fda-podium-entry { min-width: 0; display: grid; gap: 8px; justify-items: start; padding: clamp(8px,1.5vw,17px); border-top: 3px solid #627165; background: #19241d; }
+.fda-podium-entry.is-leading { border-color: #c8ed84; }
+.fda-podium-rank { color: #ccd7cd; font-size: .78rem; font-weight: 800; }
+.fda-podium-entry .avbtn { display: block; max-width: 100%; min-height: 0; border-radius: 0; }
+.fda-podium-entry .av { max-width: 100%; height: auto !important; aspect-ratio: 1; border: 0; border-radius: 2px; object-fit: cover; }
+.fda-podium-placeholder { display: grid; place-items: center; width: min(84px,100%); aspect-ratio: 1; background: #314737; font-weight: 800; color: #c6d7c8; }
+.fda-podium-name { color: #f6f8f2; font-weight: 800; overflow-wrap: anywhere; }
+.fda-podium-goals { color: #c4d2c5; font-size: .8rem; }
+.fda-podium-goals b { color: #f6f8f2; font: 650 1.35rem Oswald,sans-serif; }
+.fda-cover-video .video-card { margin: 9px 0 0; border-radius: 3px; box-shadow: none; }
+.fda-cover-video .video-cover:not(:has(img)) { min-height: 126px; background: #202d23; }
+.fda-cover-video .video-cover { border-radius: 0; }
+.fda-video-summary { margin: 9px 0 0; padding: 20px 12px; border-top: 1px solid var(--clube-line); color: var(--clube-muted); }
+#app:has(.fda-cover) .party { margin-top: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fda-cover-button, .fda-text-action, .fda-podium-entry .av { transition: filter 160ms ease, background-color 160ms ease, color 160ms ease; }
+  .fda-podium-entry .avbtn:hover .av { filter: brightness(1.12); }
+}
+@media (max-width: 680px) {
+  .fda-cover, .fda-cover-editorial { grid-template-columns: minmax(0,1fr); }
+  .fda-cover { gap: 19px; }
+  .fda-cover-editorial { gap: 22px; }
+}
+
+body:has(.fda-cover) > #stadium-particles { display: none; }
+.fda-cover-score > .fda-text-action { display: block; margin-left: auto; }
